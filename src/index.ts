@@ -7,20 +7,34 @@ import { requestId } from "hono/request-id";
 import { showRoutes } from "hono/dev";
 import { logger } from "hono/logger";
 import { timeout } from "hono/timeout";
-import auth from "./modules/users/users.routes";
+import { jwt } from "hono/jwt";
 import { HTTPException } from "hono/http-exception";
+import { env } from "./common/config/env";
+import auth from "./modules/users/users.routes";
+import product from "./modules/products/product.routes";
+import { JwtUser } from "./common/types/context";
 
 const app = new Hono().basePath("/api");
+
+const PUBLIC_PATHS = ["/api/ping", "/api/v1/auth/register", "/api/v1/auth/login"];
 
 app.use(requestId());
 app.use(logger());
 app.use(timeout(5000));
 
-app.route("/v1/auth", auth);
-
-app.get("/v1/hello", (c) => {
-  return c.json({ message: "Hello Hono!" });
+app.use("*", async (c, next) => {
+  if (PUBLIC_PATHS.includes(c.req.path)) {
+    return next();
+  }
+  await jwt({ secret: env.JWT_SECRET, alg: "HS256" })(c, next);
+  const payload = c.get("jwtPayload");
+  c.set("user", payload as JwtUser);
 });
+
+app.get("/ping", (c) => c.text("pong"));
+
+app.route("/v1/auth", auth);
+app.route("/v1/products", product);
 
 // Register workers
 const workers = [registerWelcomeEmailWorker()];

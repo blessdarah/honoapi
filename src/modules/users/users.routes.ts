@@ -1,49 +1,31 @@
 import { Hono } from "hono";
-import { jwt } from "hono/jwt";
-import { CreateUserAction } from "./actions/create-user";
-import { LoginAction } from "./actions/login";
-import { env } from "../../common/config/env";
 import { SignupSchema, LoginSchema } from "./users.schema";
-import { GetUserAction } from "./actions/get-user";
-import { HTTPException } from "hono/http-exception";
 import { validate } from "../../common/error-validator";
+import { login } from "./actions/login";
+import { createUser } from "./actions/create-user";
+import { getUserByEmail } from "./actions/get-user";
 
 const auth = new Hono();
 
-// POST /register - create a new user
 auth.post("/register", validate(SignupSchema), async (c) => {
   const userData = c.req.valid("json");
-  const user = await CreateUserAction.execute(userData);
+  const user = await createUser(userData);
   const { password: _, ...userWithoutPassword } = user;
   return c.json({ user: userWithoutPassword }, 201);
 });
 
-// POST /login - authenticate and return JWT
 auth.post("/login", validate(LoginSchema), async (c) => {
   const loginData = c.req.valid("json");
-  const token = await LoginAction.execute(loginData);
+  console.log("user login", loginData);
+  const token = await login(loginData);
   return c.json({ token });
 });
 
-// GET /profile - protected route, returns current user
-auth.get(
-  "/profile",
-  jwt({ secret: env.JWT_SECRET, alg: "HS256" }),
-  async (c) => {
-    const payload = c.get("jwtPayload") as {
-      sub: string;
-      email: string;
-      role: string;
-    };
-    const user = await GetUserAction.execute(payload.sub);
-    if (!user) {
-      throw new HTTPException(404, { message: "User not found" });
-    }
-
-    const { password: _, ...userWithoutPassword } = user;
-
-    return c.json({ user: userWithoutPassword });
-  },
-);
+auth.get("/profile", async (c) => {
+  const user = c.get("user");
+  const profile = await getUserByEmail(user.email);
+  const { password: _, ...rest } = profile;
+  return c.json(rest);
+});
 
 export default auth;
