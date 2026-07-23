@@ -8,6 +8,9 @@
     "bullmq": "^5.80.11",
     "drizzle-orm": "^0.45.2",
     "hono": "^4.12.31",
+
+    "ioredis": "^5.11.1",
+    "resend": "^6.18.0",
     "valibot": "^1.4.2"
   },
   "devDependencies": {
