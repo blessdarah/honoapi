@@ -3,7 +3,10 @@ import postgres from 'postgres'
 import { env } from '../common/config/env'
 import * as schema from './schema'
 
-const client = postgres(env.DATABASE_URL)
+export function createDb(url: string = env.DATABASE_URL) {
+  const client = postgres(url)
+  const db = drizzle(client, { schema })
+  return { client, db }
+}
 
-export const db = drizzle(client, { schema })
-export { client }
+export const { db, client } = createDb()

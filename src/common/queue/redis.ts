@@ -1,8 +1,8 @@
 import Redis from 'ioredis'
 import { env } from '../config/env'
 
-export const redis = new Redis(env.REDIS_URL)
-
-export function createRedisConnection() {
-  return new Redis(env.REDIS_URL, { maxRetriesPerRequest: null })
+export function createRedisConnection(url: string = env.REDIS_URL) {
+  return new Redis(url, { maxRetriesPerRequest: null })
 }
+
+export const redis = createRedisConnection()

@@ -34,6 +34,6 @@ export const ProductSchema = v.object({
 
 export const UpdateProductSchema = v.partial(ProductSchema);
 
-export type CreateProductInput = v.InferOutput<typeof ProductSchema>;
+export type CreateProductInput = v.InferInput<typeof ProductSchema>;
 
 export type UpdateProductInput = Partial<CreateProductInput>;
