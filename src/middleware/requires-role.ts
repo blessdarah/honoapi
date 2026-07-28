@@ -1,11 +1,11 @@
 import { createMiddleware } from "hono/factory"
-import { ForbiddenError } from "../lib/errors/app-error"
+import { problems } from "../lib/errors/problems"
 
 export function requiresRole(...roles: string[]) {
   return createMiddleware(async (c, next) => {
     const user = c.get("user")
     if (!user || !roles.includes(user.role)) {
-      throw new ForbiddenError()
+      throw problems.create("FORBIDDEN", {})
     }
     await next()
   })

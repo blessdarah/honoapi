@@ -3,7 +3,7 @@ import { Hono } from "hono"
 import product from "../product.routes"
 import { resetTestDb } from "../../../test/db"
 import { db as testDb } from "../../../db"
-import { errorHandler } from "../../../lib/errors/handler"
+import { problemDetailsHandler } from "hono-problem-details"
 import type { JwtUser } from "../../../lib/types/context"
 
 const mockLogger = {
@@ -26,7 +26,7 @@ describe("Product Routes", () => {
     c.set("user", adminUser)
     await next()
   })
-  app.onError(errorHandler)
+  app.onError(problemDetailsHandler())
   app.route("/v1/products", product)
 
   beforeEach(async () => {
@@ -38,8 +38,7 @@ describe("Product Routes", () => {
     const res = await app.request("/api/v1/products")
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.success).toBe(true)
-    expect(body.data).toEqual([])
+    expect(body.items).toEqual([])
     expect(body.meta.total).toBe(0)
   })
 
@@ -52,8 +51,7 @@ describe("Product Routes", () => {
 
     expect(res.status).toBe(201)
     const body = await res.json()
-    expect(body.success).toBe(true)
-    expect(body.data.name).toBe("Test Product")
+    expect(body.name).toBe("Test Product")
   })
 
   it("GET /:id returns product", async () => {
@@ -62,20 +60,20 @@ describe("Product Routes", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Test Product", price: 29.99 }),
     })
-    const { data: created } = await createRes.json()
+    const created = await createRes.json()
 
     const res = await app.request(`/api/v1/products/${created.id}`)
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.data.name).toBe("Test Product")
+    expect(body.name).toBe("Test Product")
   })
 
   it("GET /:id returns 404 for missing product", async () => {
     const res = await app.request(`/api/v1/products/${crypto.randomUUID()}`)
     expect(res.status).toBe(404)
     const body = await res.json()
-    expect(body.success).toBe(false)
-    expect(body.error.code).toBe("NOT_FOUND")
+    expect(body.status).toBe(404)
+    expect(body.code).toBe("not-found")
   })
 
   it("PUT /:id updates product (admin only)", async () => {
@@ -84,7 +82,7 @@ describe("Product Routes", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Old Name", price: 29.99 }),
     })
-    const { data: created } = await createRes.json()
+    const created = await createRes.json()
 
     const res = await app.request(`/api/v1/products/${created.id}`, {
       method: "PUT",
@@ -94,7 +92,7 @@ describe("Product Routes", () => {
 
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.data.name).toBe("New Name")
+    expect(body.name).toBe("New Name")
   })
 
   it("DELETE /:id deletes product (admin only)", async () => {
@@ -103,12 +101,9 @@ describe("Product Routes", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "To Delete", price: 5 }),
     })
-    const { data: created } = await createRes.json()
+    const created = await createRes.json()
 
     const res = await app.request(`/api/v1/products/${created.id}`, { method: "DELETE" })
-    expect(res.status).toBe(200)
-    const body = await res.json()
-    expect(body.success).toBe(true)
-    expect(body.data).toBeNull()
+    expect(res.status).toBe(204)
   })
 })

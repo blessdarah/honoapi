@@ -3,15 +3,14 @@ import {
   structuredLogger,
   enrichLoggerWithUser,
 } from "./lib/logger/middleware";
-import { timeoutMiddleware } from "./middleware/timeout";
 import { authMiddleware } from "./middleware/auth";
 import { moduleRoutes } from "./modules";
-import { errorHandler } from "./lib/errors/handler";
 import { db } from "./db";
-import { logger } from "./lib/logger";
-import { showRoutes } from "hono/dev";
 import { requestId } from "hono/request-id";
 import { timeout } from "hono/timeout";
+import { openAPIRouteHandler } from "hono-openapi";
+import { Scalar } from "@scalar/hono-api-reference";
+import { problemDetailsHandler } from "hono-problem-details";
 
 export function createApp() {
   const app = new Hono().basePath("/api");
@@ -30,15 +29,31 @@ export function createApp() {
 
   app.get("/ping", (c) => c.text("pong"));
 
+  app.get(
+    "/openapi",
+    openAPIRouteHandler(app, {
+      documentation: {
+        info: { title: "HonoAPI", version: "1.0.0" },
+        components: {
+          securitySchemes: {
+            bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+          },
+        },
+      },
+    }),
+  );
+
+  app.get("/docs", Scalar({ url: "/api/openapi" }));
+
   for (const { path, routes } of moduleRoutes) {
     app.route(path, routes);
   }
 
-  if (Bun.env.NODE_ENV === "development") {
-    logger.info(showRoutes(app), "Route table");
-  }
-
-  app.onError(errorHandler);
+  app.onError(
+    problemDetailsHandler({
+      includeStack: Bun.env.NODE_ENV === "development",
+    }),
+  );
 
   return app;
 }

@@ -1,9 +1,15 @@
 import { describe, it, expect, beforeEach } from "bun:test"
-import { createProduct, getProduct, listProducts, updateProduct, deleteProduct } from "../actions"
+import {
+  createProduct,
+  showProduct,
+  listProducts,
+  updateProduct,
+  deleteProduct,
+} from "../product.actions"
 import { resetTestDb } from "../../../test/db"
 import { db as testDb } from "../../../db"
 
-const ctx = { db: testDb }
+const ctx = { db: testDb, logger: null }
 
 describe("product actions", () => {
   beforeEach(async () => {
@@ -26,21 +32,27 @@ describe("product actions", () => {
   })
 
   it("creates a product with default values", async () => {
-    const product = await createProduct(ctx, { name: "Test Product", price: 19.99 as any })
+    const product = await createProduct(ctx, {
+      name: "Test Product",
+      price: 19.99 as any,
+    })
     expect(product.stock).toBe("0")
     expect(product.isPublic).toBe(false)
   })
 
   it("returns a product when it exists", async () => {
-    const created = await createProduct(ctx, { name: "Test Product", price: 29.99 as any })
-    const product = await getProduct(ctx, created.id)
+    const created = await createProduct(ctx, {
+      name: "Test Product",
+      price: 29.99 as any,
+    })
+    const product = await showProduct(ctx, created.id)
     expect(product.id).toBe(created.id)
   })
 
-  it("throws NotFoundError for non-existent product", async () => {
-    const error = await getProduct(ctx, crypto.randomUUID()).catch((e) => e)
-    expect(error.code).toBe("NOT_FOUND")
-    expect(error.statusCode).toBe(404)
+  it("throws for non-existent product", async () => {
+    const error = await showProduct(ctx, crypto.randomUUID()).catch((e) => e)
+    expect(error.problemDetails.status).toBe(404)
+    expect(error.problemDetails.extensions.code).toBe("not-found")
   })
 
   it("returns paginated list of products", async () => {
@@ -59,26 +71,36 @@ describe("product actions", () => {
   })
 
   it("updates a product", async () => {
-    const created = await createProduct(ctx, { name: "Old Name", price: 10 as any })
-    const updated = await updateProduct(ctx, created.id, { name: "New Name" } as any)
+    const created = await createProduct(ctx, {
+      name: "Old Name",
+      price: 10 as any,
+    })
+    const updated = await updateProduct(ctx, created.id, {
+      name: "New Name",
+    } as any)
     expect(updated.name).toBe("New Name")
   })
 
-  it("throws NotFoundError when updating non-existent product", async () => {
-    const error = await updateProduct(ctx, crypto.randomUUID(), { name: "X" } as any).catch((e) => e)
-    expect(error.code).toBe("NOT_FOUND")
+  it("throws when updating non-existent product", async () => {
+    const error = await updateProduct(ctx, crypto.randomUUID(), {
+      name: "X",
+    } as any).catch((e) => e)
+    expect(error.problemDetails.status).toBe(404)
   })
 
   it("deletes a product", async () => {
-    const created = await createProduct(ctx, { name: "To Delete", price: 5 as any })
+    const created = await createProduct(ctx, {
+      name: "To Delete",
+      price: 5 as any,
+    })
     await deleteProduct(ctx, created.id)
 
     const list = await listProducts(ctx, {})
     expect(list.data).toHaveLength(0)
   })
 
-  it("throws NotFoundError when deleting non-existent product", async () => {
+  it("throws when deleting non-existent product", async () => {
     const error = await deleteProduct(ctx, crypto.randomUUID()).catch((e) => e)
-    expect(error.code).toBe("NOT_FOUND")
+    expect(error.problemDetails.status).toBe(404)
   })
 })

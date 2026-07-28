@@ -37,5 +37,27 @@ export const ProductSchema = v.object({
 
 export const UpdateProductSchema = v.partial(ProductSchema);
 
+export const ProductResponse = v.object({
+  id: v.string(),
+  name: v.string(),
+  price: v.string(),
+  stock: v.nullable(v.string()),
+  isPublic: v.nullable(v.boolean()),
+  createdAt: v.string(),
+  updatedAt: v.string(),
+});
+
+export const PaginatedProductsResponse = v.object({
+  items: v.array(ProductResponse),
+  meta: v.object({
+    page: v.number(),
+    limit: v.number(),
+    total: v.number(),
+    totalPages: v.number(),
+    next: v.nullable(v.string()),
+    prev: v.nullable(v.string()),
+  }),
+});
+
 export type CreateProductInput = v.InferInput<typeof ProductSchema>;
 export type UpdateProductInput = Partial<CreateProductInput>;

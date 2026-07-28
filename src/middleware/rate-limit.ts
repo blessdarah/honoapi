@@ -1,7 +1,7 @@
 import { createMiddleware } from "hono/factory"
 import { redis } from "../lib/queue/redis"
 import { env } from "../lib/config/env"
-import { TooManyRequestsError } from "../lib/errors/app-error"
+import { problems } from "../lib/errors/problems"
 
 const DEFAULT_MAX = parseInt(env.RATE_LIMIT_MAX || "100", 10)
 const DEFAULT_WINDOW = parseInt(env.RATE_LIMIT_WINDOW_SECONDS || "60", 10)
@@ -16,7 +16,7 @@ export function rateLimiter(max = DEFAULT_MAX, windowSeconds = DEFAULT_WINDOW) {
     }
 
     if (current > max) {
-      throw new TooManyRequestsError()
+      throw problems.create("TOO_MANY_REQUESTS", {})
     }
 
     c.res.headers.set("X-RateLimit-Limit", String(max))

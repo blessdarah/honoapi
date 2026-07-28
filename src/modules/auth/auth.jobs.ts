@@ -1,12 +1,12 @@
-import { Worker } from "bullmq"
-import { sendMail } from "../../lib/mail/mailer"
-import { createRedisConnection } from "../../lib/queue/redis"
-import { registerWorker } from "../../lib/queue/registry"
+import { Worker } from "bullmq";
+import { sendMail } from "../../lib/mail/mailer";
+import { createRedisConnection } from "../../lib/queue/redis";
+import { registerWorker } from "../../lib/queue/registry";
 
 export interface WelcomeEmailData {
-  userId: string
-  email: string
-  name: string
+  userId: string;
+  email: string;
+  name: string;
 }
 
 export function registerWelcomeEmailWorker(): Worker<WelcomeEmailData> {
@@ -14,14 +14,18 @@ export function registerWelcomeEmailWorker(): Worker<WelcomeEmailData> {
     "mail",
     async (job) => {
       if (job.name === "welcome-email") {
-        const { email, name } = job.data
-        await sendMail(email, `Welcome, ${name}!`, `<h1>Welcome, ${name}!</h1><p>Thanks for joining us.</p>`)
+        const { email, name } = job.data;
+        await sendMail(
+          email,
+          `Welcome, ${name}!`,
+          `<h1>Welcome, ${name}!</h1><p>Thanks for joining us.</p>`,
+        );
       }
     },
     { connection: createRedisConnection(), concurrency: 5 },
-  )
+  );
 
-  return worker
+  return worker;
 }
 
-registerWorker(registerWelcomeEmailWorker)
+registerWorker(registerWelcomeEmailWorker);
