@@ -1,5 +1,5 @@
 import { db } from "../db"
-import { users } from "../modules/users/users.schema"
+import { users } from "../modules/auth/auth.schema"
 import { products } from "../modules/products/product.schema"
 
 export async function resetTestDb() {

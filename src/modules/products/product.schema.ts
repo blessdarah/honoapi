@@ -24,10 +24,13 @@ export const ProductSchema = v.object({
     v.nonEmpty("Name is required"),
     v.minLength(3, "Name must be at least 3 characters long"),
   ),
-  price: v.pipe(v.number(), v.gtValue(0, "Price must be greater than 0")),
+  price: v.pipe(
+    v.number("Price is required"),
+    v.gtValue(0, "Price must be greater than 0"),
+  ),
   stock: v.pipe(
     v.optional(v.number(), 0),
-    v.gtValue(0, "Stock must be greater than 0"),
+    v.minValue(0, "Stock cannot be negative"),
   ),
   isPublic: v.optional(v.boolean(), false),
 });
@@ -35,5 +38,4 @@ export const ProductSchema = v.object({
 export const UpdateProductSchema = v.partial(ProductSchema);
 
 export type CreateProductInput = v.InferInput<typeof ProductSchema>;
-
 export type UpdateProductInput = Partial<CreateProductInput>;
