@@ -66,7 +66,7 @@ product.post(
       422: { description: "Validation error" },
     },
   }),
-  requiresRole("admin"),
+  // requiresRole("admin"),
   validate(ProductSchema),
   async (c) => {
     const res = await createProduct(
@@ -116,7 +116,7 @@ product.put(
       422: { description: "Validation error" },
     },
   }),
-  requiresRole("admin"),
+  // requiresRole("admin"),
   validate(UpdateProductSchema),
   async (c) => {
     const res = await updateProduct(

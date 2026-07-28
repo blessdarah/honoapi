@@ -8,11 +8,11 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:pull": "drizzle-kit pull",
-    "db:test:setup": "bun src/test/db-setup.ts"
+    "db:test:setup": "bun src/test/db-setup.ts",
+    "spec:generate": "bun run scripts/generate-spec.ts"
   },
   "dependencies": {
     "@hono/standard-validator": "^0.3.0",
-    "@hono/valibot-validator": "^0.6.1",
     "@scalar/hono-api-reference": "^0.11.11",
     "@valibot/to-json-schema": "^1.7.1",
     "bullmq": "^5.80.11",

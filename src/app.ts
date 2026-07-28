@@ -11,6 +11,7 @@ import { timeout } from "hono/timeout";
 import { openAPIRouteHandler } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { problemDetailsHandler } from "hono-problem-details";
+import { specConfig } from "./lib/openapi/config";
 
 export function createApp() {
   const app = new Hono().basePath("/api");
@@ -29,19 +30,7 @@ export function createApp() {
 
   app.get("/ping", (c) => c.text("pong"));
 
-  app.get(
-    "/openapi",
-    openAPIRouteHandler(app, {
-      documentation: {
-        info: { title: "HonoAPI", version: "1.0.0" },
-        components: {
-          securitySchemes: {
-            bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
-          },
-        },
-      },
-    }),
-  );
+  app.get("/openapi", openAPIRouteHandler(app, specConfig));
 
   app.get("/docs", Scalar({ url: "/api/openapi" }));
 
