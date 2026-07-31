@@ -1,5 +1,6 @@
 import { createLogger } from "./index"
 import type { Logger } from "./index"
+import { ProblemDetailsError } from "hono-problem-details"
 
 declare module "hono" {
   interface ContextVariableMap {
@@ -20,7 +21,25 @@ export function structuredLogger() {
 
     c.set("logger", requestLogger)
 
-    await next()
+    try {
+      await next()
+    } catch (error) {
+      const duration = Math.round(performance.now() - startTime)
+      const log = c.get("logger") || requestLogger
+      const level = error instanceof ProblemDetailsError ? "warn" : "error"
+      log[level]({
+        message: "Request failed",
+        err: error,
+        http: {
+          method: c.req.method,
+          path: c.req.path,
+          duration,
+          userAgent: c.req.header("user-agent"),
+          ip: c.req.header("x-forwarded-for") || c.req.header("x-real-ip"),
+        },
+      })
+      throw error
+    }
 
     const duration = Math.round(performance.now() - startTime)
     const status = c.res.status

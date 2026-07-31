@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:3000
+
+### Get products
+GET {{baseUrl}}/api/v1/products
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### Get product by id
+GET {{baseUrl}}/api/v1/products/{{id}}
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### Create a new product
+# @prompt name "Product name"
+# @prompt price Price
+# @prompt stock Stock
+POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+{
+    "name": "{{name}}",
+    "price": "{{price}}",
+    "stock": "{{stock}}"
+}
+
+
+### Update a product
+< {%
+  request.variables.set("id", $kulala.prompt("id", "Product id"))
+%}
+PUT {{baseUrl}}/api/v1/products/{{id}}
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+{
+  "stock": 180
+}
+
+### Delete a product
+@id=2ed19014-6ddb-4646-832b-1ec7e1f16a42
+DELETE {{baseUrl}}/api/v1/products/{{id}}
+Authorization: Bearer {{ACCESS_TOKEN}}

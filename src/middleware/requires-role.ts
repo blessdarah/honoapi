@@ -3,8 +3,8 @@ import { problems } from "../lib/errors/problems"
 
 export function requiresRole(...roles: string[]) {
   return createMiddleware(async (c, next) => {
-    const user = c.get("user")
-    if (!user || !roles.includes(user.role)) {
+    const userRoles = c.get("roles")
+    if (!userRoles || !roles.some((r) => userRoles.includes(r))) {
       throw problems.create("FORBIDDEN", {})
     }
     await next()

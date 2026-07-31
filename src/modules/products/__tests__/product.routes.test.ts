@@ -16,7 +16,7 @@ const mockLogger = {
   child: mock(function () { return this }),
 }
 
-const adminUser: JwtUser = { sub: "admin-id", email: "admin@test.com", role: "admin" }
+const adminUser: JwtUser = { sub: "admin-id", email: "admin@test.com" }
 
 describe("Product Routes", () => {
   const app = new Hono().basePath("/api")
@@ -24,6 +24,7 @@ describe("Product Routes", () => {
     c.set("db", testDb)
     c.set("logger", mockLogger as any)
     c.set("user", adminUser)
+    c.set("roles", ["admin"])
     await next()
   })
   app.onError(problemDetailsHandler())

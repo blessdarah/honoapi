@@ -27,6 +27,21 @@ export const problems = createProblemTypeRegistry(
       status: 429,
       title: "Too Many Requests",
     },
+    TOKEN_REUSE: {
+      type: "https://api.example.com/problems/token-reuse",
+      status: 401,
+      title: "Token Reuse Detected",
+    },
+    ACCOUNT_LOCKED: {
+      type: "https://api.example.com/problems/account-locked",
+      status: 423,
+      title: "Account Locked",
+    },
+    EMAIL_NOT_VERIFIED: {
+      type: "https://api.example.com/problems/email-not-verified",
+      status: 403,
+      title: "Email Not Verified",
+    },
     INTERNAL_ERROR: {
       type: "https://api.example.com/problems/internal-error",
       status: 500,

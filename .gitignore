@@ -18,6 +18,9 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# Kulala private env (secrets)
+http-client.private.env.json
+
 # vercel
 .vercel
 .claude/

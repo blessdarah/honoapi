@@ -1,0 +1,42 @@
+### Register a new user
+POST {{baseUrl}}/api/v1/auth/register
+
+{
+  "name": "Admin",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login with email and password
+# @name LOGIN
+POST {{baseUrl}}/api/v1/auth/login
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+    client.global.set("ACCESS_TOKEN", response.body.accessToken);
+    client.global.set("REFRESH_TOKEN", response.body.refreshToken);
+    console.log(response.body.accessToken)
+%}
+
+### Get profile (requires login first)
+GET {{baseUrl}}/api/v1/auth/profile
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### Refresh token
+POST {{baseUrl}}/api/v1/auth/refresh
+
+{
+  "refreshToken": "{{REFRESH_TOKEN}}"
+}
+
+### Logout
+POST {{baseUrl}}/api/v1/auth/logout
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+{
+  "refreshToken": "{{REFRESH_TOKEN}}"
+}

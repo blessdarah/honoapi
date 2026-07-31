@@ -9,12 +9,12 @@ export interface AppContext {
 export interface JwtUser {
   sub: string
   email: string
-  role: string
 }
 
 declare module "hono" {
   interface ContextVariableMap {
     user: JwtUser
+    roles: string[]
     db: DrizzleDb
     logger: Logger
   }
