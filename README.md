@@ -59,6 +59,36 @@ bun test --serial       # the test script already passes --serial
 - The suite runs serially (`--serial`) so the real-Redis flush between tests (`resetTestDb()` calls `redis.flushall()`) does not race across files.
 - `MAIL_PROVIDER=console` in tests avoids an SMTP dependency; mail jobs are enqueued to the real queue but no worker runs in tests.
 
+## Deploy to Laravel Cloud
+
+Laravel Cloud detects this repo as a **Bun** runtime application (via `bun.lock` and `bunfig.toml`) and starts it with `bun run start`.
+
+### Environment → Deployments
+
+- **Build command**: `bun install`
+- **Deploy command**: `bun run db:migrate` (runs Drizzle migrations before the release goes live)
+
+### Environment variables
+
+Set these in your environment's Variables settings. Custom variables override any values Laravel Cloud injects automatically.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Connection string from your **Serverless Postgres** resource |
+| `REDIS_URL` | Connection string from your **Redis by Upstash** cache resource |
+| `JWT_SECRET` | Random string (e.g. `openssl rand -hex 32`) |
+| `MAIL_PROVIDER` | `resend` |
+| `RESEND_API_KEY` | Your Resend API key |
+| `MAIL_FROM` | A verified sender address |
+| `FRONTEND_URL` | Your deployed app URL |
+
+`PORT` is injected by Laravel Cloud; it defaults to `3000` otherwise.
+
+### Notes
+
+- BullMQ workers start in-process alongside the web server (`src/index.ts`). Each replica runs its own workers, and scale-to-zero pauses them. For production, consider splitting workers into a dedicated Worker cluster.
+- Laravel Cloud builds its own image, so the repo's `Dockerfile` is only used by Docker Compose.
+
 ## App structure
 
 ```bash

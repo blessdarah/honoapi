@@ -2,6 +2,7 @@
   "name": "honoapi",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
+    "start": "bun run src/index.ts",
     "test": "bun test --serial",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
