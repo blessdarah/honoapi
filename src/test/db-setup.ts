@@ -1,17 +1,27 @@
-import { createDb } from "../db"
 import postgres from "postgres"
 
-const TEST_DB_URL = "postgres://root:@localhost:5432"
 const TEST_DB_NAME = "honoapi_test"
 
+function adminUrl(base: string): string {
+  const url = new URL(base)
+  url.pathname = "/postgres"
+  return url.toString()
+}
+
+function testDbUrl(base: string): string {
+  const url = new URL(base)
+  url.pathname = `/${TEST_DB_NAME}`
+  return url.toString()
+}
+
 async function setupTestDb() {
+  const baseUrl = Bun.env.DATABASE_URL || "postgres://postgres:testuser@localhost:5432/honoapi"
   console.log("Setting up test database...")
 
-  // Connect to default postgres database to create test database
-  const adminClient = postgres(TEST_DB_URL)
+  // Connect to the `postgres` maintenance database to create the test database
+  const adminClient = postgres(adminUrl(baseUrl), { max: 1 })
 
   try {
-    // Create database if not exists
     await adminClient`CREATE DATABASE ${adminClient(TEST_DB_NAME)}`
     console.log(`Database "${TEST_DB_NAME}" created (or already exists)`)
   } catch (error: any) {
@@ -28,7 +38,7 @@ async function setupTestDb() {
   console.log("Pushing schema to test database...")
   const { execSync } = await import("child_process")
   execSync("bun db:push", {
-    env: { ...process.env, DATABASE_URL: `${TEST_DB_URL}/${TEST_DB_NAME}` },
+    env: { ...process.env, DATABASE_URL: testDbUrl(baseUrl) },
     stdio: "inherit",
   })
 

@@ -1,4 +1,4 @@
-import { eq, count } from "drizzle-orm";
+import { eq, count, sql } from "drizzle-orm";
 import { type DrizzleDb } from "../../db";
 import {
   products,
@@ -7,12 +7,23 @@ import {
 } from "./product.schema";
 import { problems } from "../../lib/errors/problems";
 import {
-  parsePaginationQuery,
+  parseListQuery,
   buildPaginatedResult,
+  applyFilters,
+  applySort,
+  FilterAllowlist,
 } from "../../lib/pagination/types";
 import type { Logger } from "../../lib/logger";
 
 type Ctx = { db: DrizzleDb; logger?: Logger | null };
+
+const PRODUCT_FILTER_ALLOWLIST: FilterAllowlist = {
+  name: { column: products.name, allowedOperators: ["eq", "like", "ilike"] },
+  price: { column: products.price, allowedOperators: ["eq", "neq", "gt", "gte", "lt", "lte"] },
+  stock: { column: products.stock, allowedOperators: ["eq", "neq", "gt", "gte", "lt", "lte"] },
+  isPublic: { column: products.isPublic, allowedOperators: ["eq", "neq"] },
+  createdAt: { column: products.createdAt, allowedOperators: ["eq", "gt", "gte", "lt", "lte"] },
+};
 
 /**
  * List products
@@ -21,16 +32,26 @@ type Ctx = { db: DrizzleDb; logger?: Logger | null };
  */
 export async function listProducts(
   ctx: Ctx,
-  query: Record<string, string | undefined>,
+  query: Record<string, string | string[] | undefined>,
 ) {
-  const pagination = parsePaginationQuery(query);
-  const [totalRow] = await ctx.db.select({ count: count() }).from(products);
-  const total = Number(totalRow.count);
-  const data = await ctx.db
-    .select()
-    .from(products)
-    .limit(pagination.limit)
-    .offset(pagination.offset);
+  const { pagination, filters, sort } = parseListQuery(query);
+
+  let baseQuery = ctx.db.select().from(products);
+
+  // Apply filters
+  baseQuery = applyFilters(baseQuery, filters, PRODUCT_FILTER_ALLOWLIST);
+
+  // Apply sort
+  baseQuery = applySort(baseQuery, sort, PRODUCT_FILTER_ALLOWLIST);
+
+  // Get total count (with filters applied)
+  const countQuery = ctx.db.select({ count: count() }).from(products);
+  const filteredCountQuery = applyFilters(countQuery, filters, PRODUCT_FILTER_ALLOWLIST);
+  const [totalRow] = await filteredCountQuery;
+  const total = Number(totalRow?.count ?? 0);
+
+  // Apply pagination and execute
+  const data = await baseQuery.limit(pagination.limit).offset(pagination.offset);
 
   return buildPaginatedResult(data, total, pagination);
 }

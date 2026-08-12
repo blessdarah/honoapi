@@ -100,7 +100,7 @@ describe("auth actions", () => {
 
     const { verify } = await import("hono/jwt");
     const { env } = await import("../../../lib/config/env");
-    const payload = await verify(result.accessToken, env.JWT_SECRET) as Record<string, unknown>;
+    const payload = await verify(result.accessToken, env.JWT_SECRET, "HS256") as Record<string, unknown>;
     expect(payload.sub).toBe(result.user.id);
     expect(payload.email).toBe("test@example.com");
     expect(payload.role).toBeUndefined();

@@ -24,22 +24,7 @@
         "summary": "Register a new user",
         "responses": {
           "201": {
-            "description": "User registered successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "message"
-                  ]
-                }
-              }
-            }
+            "description": "User registered successfully"
           },
           "409": {
             "description": "Account already exists"
@@ -268,52 +253,7 @@
         "summary": "Get current user profile",
         "responses": {
           "200": {
-            "description": "User profile",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "email": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "role": {
-                      "type": "string"
-                    },
-                    "verifiedAt": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "string"
-                    },
-                    "updatedAt": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "email",
-                    "name",
-                    "verifiedAt",
-                    "createdAt",
-                    "updatedAt"
-                  ]
-                }
-              }
-            }
+            "description": "User profile"
           },
           "401": {
             "description": "Unauthorized"
@@ -787,6 +727,196 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string",
+              "example": "-createdAt,price"
+            },
+            "description": "Sort by field(s). Prefix with - for descending, + for ascending. Comma-separated for multiple fields."
+          },
+          {
+            "in": "query",
+            "name": "filter[name]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by exact name match"
+          },
+          {
+            "in": "query",
+            "name": "filter[name][like]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by case-sensitive partial name match"
+          },
+          {
+            "in": "query",
+            "name": "filter[name][ilike]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by case-insensitive partial name match"
+          },
+          {
+            "in": "query",
+            "name": "filter[price]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by exact price"
+          },
+          {
+            "in": "query",
+            "name": "filter[price][neq]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by price not equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[price][gt]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by price greater than"
+          },
+          {
+            "in": "query",
+            "name": "filter[price][gte]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by price greater than or equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[price][lt]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by price less than"
+          },
+          {
+            "in": "query",
+            "name": "filter[price][lte]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by price less than or equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[stock]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by exact stock"
+          },
+          {
+            "in": "query",
+            "name": "filter[stock][neq]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by stock not equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[stock][gt]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by stock greater than"
+          },
+          {
+            "in": "query",
+            "name": "filter[stock][gte]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by stock greater than or equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[stock][lt]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by stock less than"
+          },
+          {
+            "in": "query",
+            "name": "filter[stock][lte]",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by stock less than or equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[isPublic]",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter by public status"
+          },
+          {
+            "in": "query",
+            "name": "filter[isPublic][neq]",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter by public status not equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[createdAt]",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter by exact createdAt"
+          },
+          {
+            "in": "query",
+            "name": "filter[createdAt][gt]",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter by createdAt greater than"
+          },
+          {
+            "in": "query",
+            "name": "filter[createdAt][gte]",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter by createdAt greater than or equal"
+          },
+          {
+            "in": "query",
+            "name": "filter[createdAt][lt]",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter by createdAt less than"
+          },
+          {
+            "in": "query",
+            "name": "filter[createdAt][lte]",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter by createdAt less than or equal"
           }
         ],
         "responses": {
